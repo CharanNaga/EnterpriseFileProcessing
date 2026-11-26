@@ -1,0 +1,6 @@
+@EFPRP.Api_HostAddress = http://localhost:5159
+
+GET {{EFPRP.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
