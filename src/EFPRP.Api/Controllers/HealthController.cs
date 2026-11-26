@@ -26,7 +26,7 @@ namespace EFPRP.Api.Controllers
                 Application = "EnterpriseFileProcessing",
                 Status = "Operational",
                 Message = "Application is Operational",
-                TimeStamp = DateTime.UtcNow
+                TimeStampUtc = DateTimeOffset.UtcNow
             });
         }
     }
