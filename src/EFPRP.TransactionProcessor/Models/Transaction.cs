@@ -1,6 +1,6 @@
 ﻿namespace EFPRP.TransactionProcessor.Models;
 
-public class Transaction
+public abstract class Transaction
 {
     public string TransactionId { get; private set; }
 
@@ -11,7 +11,7 @@ public class Transaction
     public static int MaxCount { get; } = 1000; //example for static & instance property
 
     // Parameterized constructor
-    public Transaction(
+    protected Transaction(
         string transactionId,
         string vendorName,
         decimal amount)
@@ -26,4 +26,8 @@ public class Transaction
     {
         return Amount > 0;
     }
+
+    public abstract decimal CalculateProcessingFee(); // Abstract method to be implemented by derived classes
+
+    public abstract TransactionType GetTransactionType(); // Abstract method to be implemented by derived classes
 }

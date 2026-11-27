@@ -50,21 +50,26 @@ class Program
         vendor3.DisplayVendorDetails();
 
         // Create transaction collection
-        List<Transaction> transactions = new()
-        {
-            new("TXN1001", "ABC", 1000m),
-            new("TXN1002", "ABC", 2500m),
-            new("TXN1003", "XYZ", 5000m),
-            new("TXN1004", "ABC", -500m),
-            new("TXN1005", "XYZ", 10000m),
-            new("TXN1002", "ABC", 2500m),
-            new("TXN1006", "PQR", 750m),
-            new("TXN1007", "LMN", 3000m),
-            new("TXN1008", "LMN", 4000m),
-            new("TXN1003", "XYZ", 2000m),
-            new("TXN1010", "PQR", -200m),
-            new("TXN1011", "ABC", 6500m)
-        }; //while calling new(), the parameterized constructor of Transaction class is invoked to create each transaction object.
+        List<Transaction> transactions =
+        [
+            new DomesticTransaction("TXN1001", "ABC", 1000m),
+            new DomesticTransaction("TXN1002", "ABC", 2500m),
+            new InternationalTransaction("TXN1003", "XYZ", 5000m),
+            new DomesticTransaction("TXN1004", "ABC", -500m),
+            new InternationalTransaction("TXN1005", "XYZ", 10000m),
+            new DomesticTransaction("TXN1002", "ABC", 2500m),
+            new DomesticTransaction("TXN1006", "PQR", 750m),
+            new DomesticTransaction("TXN1007", "LMN", 3000m),
+            new InternationalTransaction("TXN1008", "LMN", 4000m),
+            new InternationalTransaction("TXN1003", "XYZ", 2000m),
+            new DomesticTransaction("TXN1010", "PQR", -200m),
+            new InternationalTransaction("TXN1011", "ABC", 6500m),
+            new PriorityTransaction("TXN1012", "XYZ", 1500m),
+            new PriorityTransaction("TXN1013", "PQR", 800m),
+            new PriorityTransaction("TXN1014", "LMN", 12000m)
+        ]; //Polymorphic collection of transactions
+
+        // Transaction trans = new Transaction("TXN1015", "ABC", 1000m); //COMPILE ERROR: Cannot create an instance of the abstract class 'Transaction'
 
         // Display transaction count limit
         Console.WriteLine($"Transactions Count Limit: {Transaction.MaxCount}");
@@ -93,14 +98,18 @@ class Program
 
         Console.WriteLine($"Average Transaction Amount: {processor.AverageAmount:N2}");
 
+        // Calculate and display total processing fees
+    //    Console.WriteLine(
+    //$"Total Processing Fees: {processor.CalculateTotalProcessingFees():N2}");
+
         //Display Valid transactions
         Console.WriteLine();
-        Console.WriteLine("========== VALID TRANSACTIONS ==========");
+        Console.WriteLine("========== VALID TRANSACTIONS WITH FEES ==========");
 
         foreach (Transaction transaction in processor.ValidTransactions)
         {
             Console.WriteLine(
-                $"{transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2}");
+                $"{transaction.GetTransactionType()} | {transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2} | {transaction.CalculateProcessingFee():N2}");
         }
 
         // Display rejected transactions
@@ -110,17 +119,17 @@ class Program
         foreach (Transaction transaction in processor.RejectedTransactions)
         {
             Console.WriteLine(
-                $"{transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2}");
+                $"{transaction.GetTransactionType()} | {transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2}");
         }
 
         // Display high-value transactions
         Console.WriteLine();
-        Console.WriteLine("========== HIGH-VALUE TRANSACTIONS ==========");
+        Console.WriteLine("========== HIGH-VALUE TRANSACTIONS WITH FEES ==========");
 
         foreach (Transaction transaction in processor.HighValueTransactions)
         {
             Console.WriteLine(
-                $"{transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2}");
+                $"{transaction.GetTransactionType()} | {transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2} | {transaction.CalculateProcessingFee():N2}");
         }
 
         // Display vendor-wise totals
@@ -132,14 +141,37 @@ class Program
             Console.WriteLine($"{vendor.Key}: {vendor.Value:N2}");
         }
 
+        // Display processing fees by type
+        Console.WriteLine();
+        Console.WriteLine("========== PROCESSING FEES ==========");
+
+        Console.WriteLine(
+    $"{"Type",-20}{"Valid amount",18}{"Fee",12}");
+
+        Console.WriteLine("----------------------------------------------");
+
+        foreach (var transactionType in processor.TotalAmountsByType.Keys)
+        {
+            Console.WriteLine(
+                $"{transactionType,-20}" +
+                $"{processor.TotalAmountsByType[transactionType],18:N2}" +
+                $"{processor.TotalProcessingFeesByType[transactionType],12:N2}");
+        }
+
+        Console.WriteLine("----------------------------------------------");
+
+        Console.WriteLine(
+            $"{"Total",-20}{processor.TotalAmount,18:N2}{processor.CalculateTotalProcessingFees(),12:N2}");
+
+
         // Display highest transaction
         Console.WriteLine();
-        Console.WriteLine("========== HIGHEST VALID TRANSACTION ==========");
+        Console.WriteLine("========== HIGHEST VALID TRANSACTION WITH FEES ==========");
 
         if (processor.HighestValidTransaction is Transaction highest)
         {
             Console.WriteLine(
-                $"{highest.TransactionId} | {highest.VendorName} | {highest.Amount:N2}");
+                $"{highest.TransactionId} | {highest.VendorName} | {highest.Amount:N2} | {highest.CalculateProcessingFee():N2}");
         }
         else
         {

@@ -1,8 +1,10 @@
 ﻿using EFPRP.TransactionProcessor.Models;
+
 namespace EFPRP.TransactionProcessor.Services;
 
 public class TransactionProcessor
 {
+    private const decimal HighValueThreshold = 5000m;
     private readonly Dictionary<string, Transaction> encounteredTransactions = new();
 
     private readonly List<Transaction> validTransactions = new();
@@ -13,9 +15,15 @@ public class TransactionProcessor
 
     private readonly Dictionary<string, decimal> totalValidAmountsPerVendor = new();
 
+    private readonly Dictionary<string, decimal> totalProcessingFeesPerVendor = new();
+
     private readonly List<Transaction> allTransactions = new();
 
-    private const decimal HighValueThreshold = 5000m;
+    // Transaction type-wise totals
+    private readonly Dictionary<TransactionType, decimal> totalAmountsByType = new();
+
+    private readonly Dictionary<TransactionType, decimal> totalProcessingFeesByType = new();
+
 
     // Expose read-only views of the processing results
     public IReadOnlyList<Transaction> ValidTransactions => validTransactions;
@@ -29,6 +37,15 @@ public class TransactionProcessor
     public IReadOnlyDictionary<string, decimal> TotalValidAmountsPerVendor =>
         totalValidAmountsPerVendor;
 
+    public IReadOnlyDictionary<string, decimal> TotalProcessingFeesPerVendor =>
+        totalProcessingFeesPerVendor;
+
+    public IReadOnlyDictionary<TransactionType, decimal> TotalAmountsByType =>
+        totalAmountsByType;
+
+    public IReadOnlyDictionary<TransactionType, decimal> TotalProcessingFeesByType =>
+        totalProcessingFeesByType;
+
     public decimal TotalAmount { get; private set; }
 
     public decimal AverageAmount { get; private set; }
@@ -38,10 +55,10 @@ public class TransactionProcessor
     // Main processing method
     public void ProcessTransactions(List<Transaction> transactions)
     {
-
         foreach (Transaction transaction in transactions)
         {
             allTransactions.Add(transaction);
+
             Console.WriteLine();
             Console.WriteLine($"Processing: {transaction.TransactionId}");
 
@@ -73,7 +90,6 @@ public class TransactionProcessor
             validTransactions.Add(transaction);
 
             TotalAmount += transaction.Amount;
-            //transaction.Amount = 0; //compile time error: Cannot assign to 'Amount' because set accessor is inaccessible
 
             Console.WriteLine("Accepted: Transaction processed.");
 
@@ -92,6 +108,14 @@ public class TransactionProcessor
 
             totalValidAmountsPerVendor[transaction.VendorName] +=
                 transaction.Amount;
+
+            // Vendor-wise processing fee calculation
+            totalProcessingFeesPerVendor.TryAdd(
+                transaction.VendorName,
+                0m);
+
+            totalProcessingFeesPerVendor[transaction.VendorName] +=
+                transaction.CalculateProcessingFee();
         }
 
         // Calculate average
@@ -103,6 +127,9 @@ public class TransactionProcessor
         HighestValidTransaction = validTransactions
             .OrderByDescending(t => t.Amount)
             .FirstOrDefault();
+
+        // Calculate transaction type-wise totals
+        CalculateTransactionTypeWiseTotals();
     }
 
     // Search transactions by ID
@@ -119,5 +146,32 @@ public class TransactionProcessor
     public bool IsRejected(Transaction transaction)
     {
         return rejectedTransactions.Contains(transaction);
+    }
+
+    // Calculate total processing fees for valid transactions
+    public decimal CalculateTotalProcessingFees()
+    {
+        return validTransactions.Sum(
+            transaction => transaction.CalculateProcessingFee());
+    }
+
+    // Calculate transaction type-wise amounts and processing fees
+    private void CalculateTransactionTypeWiseTotals()
+    {
+        totalAmountsByType.Clear();
+        totalProcessingFeesByType.Clear();
+
+        foreach (Transaction transaction in validTransactions)
+        {
+            TransactionType transactionType = transaction.GetTransactionType();
+
+            totalAmountsByType.TryAdd(transactionType, 0m);
+            totalProcessingFeesByType.TryAdd(transactionType, 0m);
+
+            totalAmountsByType[transactionType] += transaction.Amount;
+
+            totalProcessingFeesByType[transactionType] +=
+                transaction.CalculateProcessingFee();
+        }
     }
 }
