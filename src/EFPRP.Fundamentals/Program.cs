@@ -70,32 +70,6 @@ Console.WriteLine($"Vendor Active: {isActive}");
 Console.WriteLine($"Transaction Count: {transactionCount}");
 Console.WriteLine($"Total Transaction Amount: {totalAmount:N2}");
 
-// Transaction volume classification
-Console.WriteLine();
-Console.WriteLine("========== TRANSACTION ANALYSIS ==========");
-
-if (transactionCount <= 0)
-{
-    Console.WriteLine("Transaction volume cannot be classified because the count is invalid.");
-}
-else if (transactionCount <= 300)
-{
-    Console.WriteLine("Info: Low transaction volume.");
-}
-else if (transactionCount <= 800)
-{
-    Console.WriteLine("Info: Medium transaction volume.");
-}
-else if (transactionCount <= MaximumTransactions)
-{
-    Console.ForegroundColor = ConsoleColor.Yellow;
-    Console.WriteLine("Warning: High transaction volume. Additional monitoring may be required.");
-    Console.ResetColor();
-}
-else
-{
-    Console.WriteLine("Transaction count exceeds the maximum permitted limit.");
-}
 
 // Business validations
 Console.WriteLine();
@@ -147,12 +121,26 @@ if (!isActive)
 // Transaction count validation
 if (transactionCount <= 0)
 {
-    Console.WriteLine("Error: Transaction count must be greater than zero.");
+    Console.WriteLine("Transaction volume cannot be classified because the count is invalid.");
     isValid = false;
 }
-else if (transactionCount > MaximumTransactions)
+else if (transactionCount <= 300)
 {
-    Console.WriteLine($"Error: Transaction count cannot exceed {MaximumTransactions}.");
+    Console.WriteLine("Info: Low transaction volume.");
+}
+else if (transactionCount <= 800)
+{
+    Console.WriteLine("Info: Medium transaction volume.");
+}
+else if (transactionCount <= MaximumTransactions)
+{
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.WriteLine("Warning: High transaction volume. Additional monitoring may be required.");
+    Console.ResetColor();
+}
+else
+{
+    Console.WriteLine("Transaction count exceeds the maximum permitted limit.");
     isValid = false;
 }
 
@@ -167,6 +155,8 @@ else if (totalAmount > MaximumAmount)
     Console.WriteLine($"Error: Total transaction amount cannot exceed {MaximumAmount:N2}.");
     isValid = false;
 }
+
+Console.WriteLine("Passed Validations..");
 
 // Final registration result
 Console.WriteLine();
