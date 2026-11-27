@@ -1,19 +1,6 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using EFPRP.TransactionProcessor.Models;
+using EFPRP.TransactionProcessor.Services;
 
-// Transaction model
-class Transaction
-{
-    public string TransactionId { get; set; } = string.Empty;
-
-    public string VendorName { get; set; } = string.Empty;
-
-    public decimal Amount { get; set; }
-}
-
-// Application starts here
 class Program
 {
     static void Main()
@@ -23,136 +10,72 @@ class Program
         Console.WriteLine(" TRANSACTION PROCESSING ENGINE");
         Console.WriteLine("==========================================");
 
-        // Step 1: Create transaction collection
+        // Create Vendor objects
+        Vendor vendor1 = new(
+            "V001",
+            "ABC",
+            "India",
+            "abc@example.com",
+            true);
 
-        List<Transaction> transactions = new List<Transaction>
+        Vendor vendor2 = new(
+            "V002",
+            "XYZ",
+            "USA",
+            "xyz@example.com",
+            true);
+
+        Vendor vendor3 = new(
+            "V003",
+            "PQR",
+            "UK",
+            "pqr@example.com",
+            true);
+
+        Console.WriteLine();
+        Console.WriteLine("========== VENDOR DETAILS ==========");
+
+        vendor1.DisplayVendorDetails();
+
+        Console.WriteLine();
+
+        vendor2.DisplayVendorDetails();
+
+        Console.WriteLine();
+        vendor3.DeactivateVendor();
+        vendor3.DisplayVendorDetails();
+
+        Console.WriteLine();
+        vendor3.ActivateVendor();
+        vendor3.DisplayVendorDetails();
+
+        // Create transaction collection
+        List<Transaction> transactions = new()
         {
-            new Transaction { TransactionId = "TXN1001", VendorName = "ABC", Amount = 1000m },
-            new Transaction { TransactionId = "TXN1002", VendorName = "ABC", Amount = 2500m },
-            new Transaction { TransactionId = "TXN1003", VendorName = "XYZ", Amount = 5000m },
-            new Transaction { TransactionId = "TXN1004", VendorName = "ABC", Amount = -500m },
-            new Transaction { TransactionId = "TXN1005", VendorName = "XYZ", Amount = 10000m },
-            new Transaction { TransactionId = "TXN1002", VendorName = "ABC", Amount = 2500m },
-            new Transaction { TransactionId = "TXN1006", VendorName = "PQR", Amount = 750m }
-        };
+            new("TXN1001", "ABC", 1000m),
+            new("TXN1002", "ABC", 2500m),
+            new("TXN1003", "XYZ", 5000m),
+            new("TXN1004", "ABC", -500m),
+            new("TXN1005", "XYZ", 10000m),
+            new("TXN1002", "ABC", 2500m),
+            new("TXN1006", "PQR", 750m),
+            new("TXN1007", "LMN", 3000m),
+            new("TXN1008", "LMN", 4000m),
+            new("TXN1003", "XYZ", 2000m),
+            new("TXN1010", "PQR", -200m),
+            new("TXN1011", "ABC", 6500m)
+        }; //while calling new(), the parameterized constructor of Transaction class is invoked to create each transaction object.
 
-        //Enhancement: Adding more transactions for testing
-        transactions.AddRange(
-        [
-            new Transaction { TransactionId = "TXN1007", VendorName = "LMN", Amount = 3000m },
-            new Transaction { TransactionId = "TXN1008", VendorName = "LMN", Amount = 4000m },
-            new Transaction { TransactionId = "TXN1003", VendorName = "XYZ", Amount = 2000m },
-            new Transaction { TransactionId = "TXN1010", VendorName = "PQR", Amount = -200m },
-            new Transaction { TransactionId = "TXN1011", VendorName = "ABC", Amount = 6500m }
-        ]);
+        // Display transaction count limit
+        Console.WriteLine($"Transactions Count Limit: {Transaction.MaxCount}");
 
-        //Enhancement: Comparing Lists v/s Dictionaries
-        List<string> vendorIDs = ["ABC", "XYZ", "PQR", "LMN", "DEF"];
+        // Create TransactionProcessor object
+        TransactionProcessor processor = new();
 
-        Dictionary<string, string> vendorDictionary = new Dictionary<string, string>
-        {
-            { "ABC", "Vendor ABC" },
-            { "XYZ", "Vendor XYZ" },
-            { "PQR", "Vendor PQR" },
-            { "LMN", "Vendor LMN" },
-            { "DEF", "Vendor DEF" }
-        };
+        // Process transactions
+        processor.ProcessTransactions(transactions);
 
-        Console.WriteLine(
-    $"Vendor found in List: {vendorIDs.Contains("ABC")}");
-
-        Console.WriteLine(
-            $"Vendor found in Dictionary: {vendorDictionary.ContainsKey("ABC")}");
-
-        // Step 2: Initialize collections for processing
-
-        Dictionary<string, Transaction> encounteredTransactions = new();
-
-        //enhancement for calculating total valid transaction amount per vendor
-        Dictionary<string, decimal> totalValidAmountsPerVendor = new();
-
-        //enhancement for finding highest valid transaction
-        Transaction? highestValidTransaction = null;
-
-        List<Transaction> validTransactions = new();
-
-        List<Transaction> rejectedTransactions = new();
-
-        List<Transaction> highValueTransactions = new();
-
-        decimal totalAmount = 0m;
-
-        const decimal HighValueThreshold = 5000m;
-
-        // Step 3: Process each transaction
-
-        foreach (Transaction transaction in transactions)
-        {
-            Console.WriteLine();
-            Console.WriteLine($"Processing: {transaction.TransactionId}");
-
-            // Check duplicate transaction ID
-
-            if (encounteredTransactions.ContainsKey(transaction.TransactionId))
-            {
-                Console.WriteLine("Rejected: Duplicate transaction ID.");
-
-                rejectedTransactions.Add(transaction);
-
-                continue;
-            }
-
-            // Store transaction ID in dictionary
-
-            encounteredTransactions.Add(transaction.TransactionId, transaction);
-
-            // Validate transaction amount
-
-            if (transaction.Amount <= 0)
-            {
-                Console.WriteLine("Rejected: Invalid transaction amount.");
-
-                rejectedTransactions.Add(transaction);
-
-                continue;
-            }
-
-            // Transaction is valid
-
-            validTransactions.Add(transaction);
-
-            totalAmount += transaction.Amount;
-
-            Console.WriteLine("Accepted: Transaction processed.");
-
-            // Identify high-value transactions
-
-            if (transaction.Amount >= HighValueThreshold)
-            {
-                highValueTransactions.Add(transaction);
-
-                Console.WriteLine("Warning: High-value transaction detected.");
-            }
-
-            // Enhancement: Update vendor total amount
-            totalValidAmountsPerVendor.TryAdd(transaction.VendorName, 0m);
-            totalValidAmountsPerVendor[transaction.VendorName] += transaction.Amount;
-
-        }
-
-        //Enhancement: Highest Valid Transaction
-        highestValidTransaction = validTransactions.
-            OrderByDescending(t => t.Amount)
-            .FirstOrDefault();
-
-        // Step 4: Calculate average transaction amount
-
-        decimal averageAmount = validTransactions.Count > 0
-            ? totalAmount / validTransactions.Count
-            : 0m;
-
-        // Step 5: Display processing summary
-
+        // Display processing summary
         Console.WriteLine();
         Console.WriteLine("==========================================");
         Console.WriteLine("          PROCESSING SUMMARY");
@@ -160,91 +83,92 @@ class Program
 
         Console.WriteLine($"Total Records Received: {transactions.Count}");
 
-        Console.WriteLine($"Valid Transactions: {validTransactions.Count}");
+        Console.WriteLine($"Valid Transactions: {processor.ValidTransactions.Count}");
 
-        Console.WriteLine($"Rejected Transactions: {rejectedTransactions.Count}");
+        Console.WriteLine($"Rejected Transactions: {processor.RejectedTransactions.Count}");
 
-        Console.WriteLine($"High-Value Transactions: {highValueTransactions.Count}");
+        Console.WriteLine($"High-Value Transactions: {processor.HighValueTransactions.Count}");
 
-        Console.WriteLine($"Total Valid Transaction Amount: {totalAmount:N2}");
+        Console.WriteLine($"Total Valid Transaction Amount: {processor.TotalAmount:N2}");
 
-        Console.WriteLine($"Average Transaction Amount: {averageAmount:N2}");
+        Console.WriteLine($"Average Transaction Amount: {processor.AverageAmount:N2}");
 
-        // Step 6: Display rejected records
+        //Display Valid transactions
+        Console.WriteLine();
+        Console.WriteLine("========== VALID TRANSACTIONS ==========");
 
+        foreach (Transaction transaction in processor.ValidTransactions)
+        {
+            Console.WriteLine(
+                $"{transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2}");
+        }
+
+        // Display rejected transactions
         Console.WriteLine();
         Console.WriteLine("========== REJECTED TRANSACTIONS ==========");
 
-        foreach (Transaction transaction in rejectedTransactions)
+        foreach (Transaction transaction in processor.RejectedTransactions)
         {
             Console.WriteLine(
-                $"{transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2}"
-            );
+                $"{transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2}");
         }
 
-        // Step 7: Display high-value records
-
+        // Display high-value transactions
         Console.WriteLine();
         Console.WriteLine("========== HIGH-VALUE TRANSACTIONS ==========");
 
-        foreach (Transaction transaction in highValueTransactions)
+        foreach (Transaction transaction in processor.HighValueTransactions)
         {
             Console.WriteLine(
-                $"{transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2}"
-            );
+                $"{transaction.TransactionId} | {transaction.VendorName} | {transaction.Amount:N2}");
         }
 
-        //Enhancement: Display total valid transaction amount per vendor
-
+        // Display vendor-wise totals
         Console.WriteLine();
-        Console.WriteLine("========== TOTAL VALID TRANSACTION AMOUNT PER VENDOR ==========");
+        Console.WriteLine("========== VENDOR-WISE TOTALS ==========");
 
-        foreach (var kvp in totalValidAmountsPerVendor)
+        foreach (var vendor in processor.TotalValidAmountsPerVendor)
         {
-            Console.WriteLine($"{kvp.Key}: {kvp.Value:N2}");
+            Console.WriteLine($"{vendor.Key}: {vendor.Value:N2}");
         }
 
-        //Enhancement: Display highest valid transaction
-
+        // Display highest transaction
         Console.WriteLine();
         Console.WriteLine("========== HIGHEST VALID TRANSACTION ==========");
-        if (highestValidTransaction != null)
+
+        if (processor.HighestValidTransaction is Transaction highest)
         {
             Console.WriteLine(
-                $"Transaction ID: {highestValidTransaction.TransactionId} | " +
-                $"Vendor: {highestValidTransaction.VendorName} | " +
-                $"Amount: {highestValidTransaction.Amount:N2}");
+                $"{highest.TransactionId} | {highest.VendorName} | {highest.Amount:N2}");
         }
         else
         {
             Console.WriteLine("No valid transactions available.");
         }
 
-        // Enhancement: Search for a transaction by ID
+        //demonstrating object independence behaviour.
+        TransactionProcessor newProcessor = new();
+        Console.WriteLine($"Total Records Received in processor: {processor.AllTransactions.Count}");
+        Console.WriteLine($"Total Records Received in newProcessor: {newProcessor.AllTransactions.Count}");
+
+        // Search transaction
         Console.WriteLine();
-        Console.WriteLine("========== SEARCH TRANSACTION ==========");
+        Console.Write("Enter Transaction ID to search: ");
 
-        Console.Write("Enter the Transaction ID to search: ");
+        string searchId = (Console.ReadLine() ?? string.Empty).Trim();
 
-        string searchTransactionId =
-            (Console.ReadLine() ?? string.Empty).Trim();
+        List<Transaction> searchResults = processor.SearchTransactions(searchId);
 
-        var matchingTransactions = transactions
-            .Where(t => t.TransactionId.Equals(
-                searchTransactionId,
-                StringComparison.OrdinalIgnoreCase))
-            .ToList();
-
-        if (matchingTransactions.Count > 0)
+        if (searchResults.Count > 0)
         {
-            foreach (Transaction transaction in matchingTransactions)
+            foreach (Transaction transaction in searchResults)
             {
-                bool isRejected = rejectedTransactions.Contains(transaction);
-
-                string status = isRejected ? "Rejected" : "Accepted";
+                string status = processor.IsRejected(transaction)
+                    ? "Rejected"
+                    : "Accepted";
 
                 Console.WriteLine(
-                    $"Transaction Found: {transaction.TransactionId} | " +
+                    $"{transaction.TransactionId} | " +
                     $"{transaction.VendorName} | " +
                     $"{transaction.Amount:N2} | {status}");
             }
