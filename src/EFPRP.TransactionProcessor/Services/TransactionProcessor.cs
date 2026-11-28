@@ -1,9 +1,13 @@
-﻿using EFPRP.TransactionProcessor.Models;
+﻿using EFPRP.TransactionProcessor.Interfaces;
+using EFPRP.TransactionProcessor.Models;
 
 namespace EFPRP.TransactionProcessor.Services;
 
 public class TransactionProcessor
 {
+    // Dependency injection of the transaction validator
+    private readonly ITransactionValidator transactionValidator;
+
     private const decimal HighValueThreshold = 5000m;
     private readonly Dictionary<string, Transaction> encounteredTransactions = new();
 
@@ -52,6 +56,12 @@ public class TransactionProcessor
 
     public Transaction? HighestValidTransaction { get; private set; }
 
+    // Constructor with dependency injection
+    public TransactionProcessor(ITransactionValidator transactionValidator)
+    {
+        this.transactionValidator = transactionValidator;
+    }
+
     // Main processing method
     public void ProcessTransactions(List<Transaction> transactions)
     {
@@ -76,15 +86,16 @@ public class TransactionProcessor
                 transaction.TransactionId,
                 transaction);
 
-            // Amount validation
-            if (!transaction.IsValidAmount())
+            //Amount validation using the injected validator
+            string? validationError = transactionValidator.Validate(transaction);
+
+            if (validationError is not null)
             {
-                Console.WriteLine("Rejected: Invalid transaction amount.");
-
+                Console.WriteLine($"Rejected: {validationError}");
                 rejectedTransactions.Add(transaction);
-
                 continue;
             }
+
 
             // Accept transaction
             validTransactions.Add(transaction);

@@ -1,4 +1,5 @@
-﻿using EFPRP.TransactionProcessor.Models;
+﻿using EFPRP.TransactionProcessor.Interfaces;
+using EFPRP.TransactionProcessor.Models;
 using EFPRP.TransactionProcessor.Services;
 
 class Program
@@ -75,7 +76,14 @@ class Program
         Console.WriteLine($"Transactions Count Limit: {Transaction.MaxCount}");
 
         // Create TransactionProcessor object
-        TransactionProcessor processor = new();
+        //TransactionProcessor processor = new TransactionProcessor(); //compile error: there is no argument that matches the required parameter 'transactionValidator' of 'TransactionProcessor.TransactionProcessor(ITransactionValidator)'
+
+        //ITransactionValidator validator = new TransactionValidator();
+        //TransactionProcessor processor = new TransactionProcessor(validator);
+
+
+        ITransactionValidator advancedTransactionValidator = new AdvancedTransactionValidator();
+        TransactionProcessor processor = new TransactionProcessor(advancedTransactionValidator);
 
         // Process transactions
         processor.ProcessTransactions(transactions);
@@ -179,7 +187,9 @@ class Program
         }
 
         //demonstrating object independence behaviour.
-        TransactionProcessor newProcessor = new();
+        //TransactionProcessor newProcessor = new TransactionProcessor(validator);
+
+        TransactionProcessor newProcessor = new TransactionProcessor(advancedTransactionValidator);
         Console.WriteLine($"Total Records Received in processor: {processor.AllTransactions.Count}");
         Console.WriteLine($"Total Records Received in newProcessor: {newProcessor.AllTransactions.Count}");
 
