@@ -1,4 +1,5 @@
-﻿using EFPRP.TransactionProcessor.Interfaces;
+﻿using EFPRP.TransactionProcessor.Exceptions;
+using EFPRP.TransactionProcessor.Interfaces;
 using EFPRP.TransactionProcessor.Models;
 using System.Runtime.Intrinsics.X86;
 
@@ -280,6 +281,36 @@ public class TransactionProcessor
     }
 
     //-----------------------LINQ Methods End--------------------------
+
+    // Exceptional Handling: Process transactions with exception handling for unexpected errors
+    // This method wraps the CalculateProcessingFee() call in a try-catch block
+    public decimal CalculateTransactionFeeSafely(Transaction transaction)
+    {
+        try
+        {
+            return transaction.CalculateProcessingFee();
+        }
+        catch (Exception ex)
+        {
+            throw new TransactionProcessingException(
+                transaction.TransactionId,
+                "Unable to calculate processing fee.",
+                ex);
+        }
+    }
+
+    //Create a method that throws ArgumentException when a transaction amount is zero or negative. Include the parameter name
+    public void ValidateTransactionAmount(Transaction transaction)
+    {
+        ArgumentNullException.ThrowIfNull(transaction);
+
+        if (transaction.Amount <= 0)
+        {
+            throw new ArgumentException(
+                "Transaction amount must be greater than zero.",
+                nameof(transaction));
+        }
+    }
 
     // Calculate transaction type-wise amounts and processing fees
     private void CalculateTransactionTypeWiseTotals()

@@ -1,4 +1,5 @@
-﻿using EFPRP.TransactionProcessor.Interfaces;
+﻿using EFPRP.TransactionProcessor.Exceptions;
+using EFPRP.TransactionProcessor.Interfaces;
 using EFPRP.TransactionProcessor.Models;
 using EFPRP.TransactionProcessor.Services;
 
@@ -333,5 +334,93 @@ class Program
             Console.WriteLine($"{transaction.TransactionId} - {transaction.Amount:N2}");
         }
 
+        Console.WriteLine("\n---------------LINQ PRACTICE COMPLETED----------------");
+
+        //Exception Handling: Demonstrate exception handling for unexpected errors during transaction processing
+        //Implement CalculateTransactionFeeSafely() in TransactionProcessor and catch the custom exception in Program.cs
+        Console.WriteLine("\n--- EXCEPTION HANDLING DEMONSTRATION ---");
+        try
+        {
+            decimal fee = processor.CalculateTransactionFeeSafely(
+                processor.ValidTransactions[0]);
+
+            Console.WriteLine($"Processing Fee: {fee:N2}");
+        }
+        catch (TransactionProcessingException ex)
+        {
+            Console.WriteLine($"Transaction ID: {ex.TransactionId}");
+            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"Original error: {ex.InnerException?.Message}");
+        }
+
+        //Write a try-catch-finally example that handles DivideByZeroException
+        Console.WriteLine("\n--- TRY-CATCH-FINALLY DEMONSTRATION ---");
+        try
+        {
+            int numerator = 10;
+            int denominator = 0;
+            int result = numerator / denominator; // This will throw DivideByZeroException
+            Console.WriteLine($"Result: {result}");
+        }
+        catch (DivideByZeroException ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            Console.WriteLine("Finally block executed.");
+        }
+
+        //Use decimal.TryParse() to accept transaction amounts from the console and reject invalid input without throwing an exception.
+        Console.WriteLine("\n--- DECIMAL TRY PARSE DEMONSTRATION ---");
+        Console.Write("Enter transaction amount: ");
+        string input = Console.ReadLine() ?? string.Empty;
+        if (decimal.TryParse(input, out decimal amount))
+        {
+            Console.WriteLine($"Parsed Amount: {amount:N2}");
+        }
+        else
+        {
+            Console.WriteLine("Rejected: Invalid transaction amount entered.");
+        }
+
+        //Handle FormatException and DivideByZeroException separately, followed by a general Exception catch.
+        Console.WriteLine("\n--- EXCEPTION HANDLING DEMONSTRATION WITH MULTIPLE CATCH BLOCKS ---");
+        try
+        {
+            Console.Write("Enter transaction amount: ");
+
+            string stringInput = Console.ReadLine() ?? string.Empty;
+
+            decimal decimalAmount = decimal.Parse(stringInput);
+
+            decimal processingFee = decimalAmount / 0m;
+
+            Console.WriteLine($"Processing fee: {processingFee}");
+        }
+        catch (FormatException ex)
+        {
+            Console.WriteLine($"Format Error: {ex.Message}");
+        }
+        catch (DivideByZeroException ex)
+        {
+            Console.WriteLine($"Divide by Zero Error: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Unexpected Error: {ex.Message}");
+        }
+
+        //Create a method that throws ArgumentException when a transaction amount is zero or negative. Include the parameter name
+        try
+        {
+
+            // This will throw ArgumentException
+            processor.ValidateTransactionAmount(processor.AllTransactions[3]);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine($"Argument Error: {ex.Message}");
+        }
     }
 }
