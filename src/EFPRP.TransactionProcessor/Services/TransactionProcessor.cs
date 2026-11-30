@@ -1,5 +1,6 @@
 ﻿using EFPRP.TransactionProcessor.Interfaces;
 using EFPRP.TransactionProcessor.Models;
+using System.Runtime.Intrinsics.X86;
 
 namespace EFPRP.TransactionProcessor.Services;
 
@@ -165,6 +166,120 @@ public class TransactionProcessor
         return validTransactions.Sum(
             transaction => transaction.CalculateProcessingFee());
     }
+
+    //-----------------------LINQ Methods--------------------------
+
+    // Retrieve valid transactions above a specified amount.
+    public List<Transaction> GetTransactionsAboveAmount(decimal amount)
+    {
+        return ValidTransactions
+            .Where(t => t.Amount > amount)
+            .OrderByDescending(t => t.Amount)
+            .ToList();
+    }
+
+    // Retrieve transactions belonging to a vendor.
+    public List<Transaction> GetTransactionsByVendor(string vendorName)
+    {
+        return ValidTransactions
+            .Where(t => string.Equals(
+                t.VendorName,
+                vendorName,
+                StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    // Retrieve the top N valid transactions.
+    public List<Transaction> GetTopTransactions(int count)
+    {
+        return ValidTransactions
+            .OrderByDescending(t => t.Amount)
+            .Take(count)
+            .ToList();
+    }
+
+    // Generate vendor-wise transaction summaries.
+    public Dictionary<string, decimal> GetVendorWiseTransactionTotals()
+    {
+        return ValidTransactions
+            .GroupBy(t => t.VendorName)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Sum(t => t.Amount));
+    }
+
+    //Generate vendor-wise transaction counts.
+
+    public Dictionary<string, int> GetVendorWiseTransactionCounts()
+    {
+        return ValidTransactions
+            .GroupBy(t => t.VendorName)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Count());
+    }
+
+    // Retrieve the highest valid transaction.
+    public Transaction? GetHighestValueTransaction()
+    {
+        return ValidTransactions
+            .OrderByDescending(t => t.Amount)
+            .FirstOrDefault();
+    }
+
+    // Use Select() to retrieve only TransactionId, VendorName, and Amount of valid transactions
+    public IEnumerable<(string TransactionId,string VendorName,decimal Amount)> GetSelectedFields()
+    {
+        return ValidTransactions
+            .Select(t => (t.TransactionId,
+                 t.VendorName,
+                 t.Amount));
+    }
+
+    //Display all valid transactions sorted by Amount in descending order using OrderByDescending()
+    public List<Transaction> GetValidTransactionsSortedByAmount()
+    {
+        return ValidTransactions
+            .OrderByDescending(t => t.Amount)
+            .ToList();
+    }
+
+    //Use Any() to check whether any valid transaction exceeds supplied amount
+    public bool AnyTransactionsExceedAmount(decimal amount)
+    {
+        return ValidTransactions.Any(t => t.Amount > amount);
+    }
+
+    //Use All() to check whether all valid transactions have positive amounts.
+    public bool AllTransactionsHavePositiveAmounts()
+    {
+        return ValidTransactions.All(t => t.Amount > 0);
+    }
+
+    //Find duplicate transaction IDs using GroupBy() and Where()
+    public List<string> FindDuplicateTransactionIds()
+    {
+        return AllTransactions
+            .GroupBy(t => t.TransactionId)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToList();
+    }
+
+    // Find the top N valid transactions for a specific vendor, sorted by amount in descending order.
+    public List<Transaction> GetTopTransactionsByVendor(string vendorName, int count)
+    {
+        return ValidTransactions
+        .Where(t => string.Equals(
+            t.VendorName,
+            vendorName,
+            StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(t => t.Amount)
+        .Take(count)
+        .ToList();
+    }
+
+    //-----------------------LINQ Methods End--------------------------
 
     // Calculate transaction type-wise amounts and processing fees
     private void CalculateTransactionTypeWiseTotals()

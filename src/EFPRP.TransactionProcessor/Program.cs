@@ -224,5 +224,114 @@ class Program
         Console.WriteLine("==========================================");
         Console.WriteLine("         PROCESSING COMPLETED");
         Console.WriteLine("==========================================");
+
+
+        Console.WriteLine("\n------------------------- LINQ PRACTICE --------------------------");
+
+        var transactionsAbove5000 =
+            processor.GetTransactionsAboveAmount(5000);
+
+        foreach (var transaction in transactionsAbove5000)
+        {
+            Console.WriteLine(
+                $"{transaction.TransactionId} - {transaction.Amount:N2}");
+        }
+
+        Console.WriteLine("\n--- TOP 3 TRANSACTIONS ---");
+
+        var topThree = processor.GetTopTransactions(3);
+
+        foreach (var transaction in topThree)
+        {
+            Console.WriteLine(
+                $"{transaction.TransactionId} - {transaction.Amount:N2}");
+        }
+
+        Console.WriteLine("\n--- VENDOR WISE TOTALS ---");
+
+        var vendorTotals = processor.GetVendorWiseTransactionTotals();
+
+        foreach (var vendor in vendorTotals)
+        {
+            Console.WriteLine($"{vendor.Key}: {vendor.Value:N2}");
+        }
+
+        //Retrieve all valid transactions with amount greater than 10,000 using Where()
+        Console.WriteLine("\n--- VALID TRANSACTIONS ABOVE 10,000 ---");
+        var transactionsAbove10000 = processor.GetTransactionsAboveAmount(10000);
+
+        foreach (var transaction in transactionsAbove10000)
+        {
+            Console.WriteLine(
+                $"{transaction.TransactionId} - {transaction.Amount:N2}");
+        }
+
+        //Use Select() to retrieve only TransactionId, VendorName, and Amount of valid transactions
+        Console.WriteLine("\n--- SELECTED FIELDS ---");
+        var selectedFields = processor.GetSelectedFields();
+
+        foreach (var item in selectedFields)
+        {
+            Console.WriteLine($"{item.TransactionId} - {item.VendorName} - {item.Amount:N2}");
+        }
+
+        //Display all valid transactions sorted by Amount in descending order using OrderByDescending()
+        Console.WriteLine("\n--- SORTED TRANSACTIONS ---");
+        var sortedTransactions = processor.GetValidTransactionsSortedByAmount();
+
+        foreach (var transaction in sortedTransactions)
+        {
+            Console.WriteLine($"{transaction.TransactionId} - {transaction.Amount:N2}");
+        }
+
+        //Use GroupBy() and Count() to calculate how many valid transactions each vendor has
+        Console.WriteLine("\n--- VENDOR TRANSACTION COUNTS ---");
+        var vendorTransactionCounts = processor.GetVendorWiseTransactionCounts();
+
+        foreach (var item in vendorTransactionCounts)
+        {
+            Console.WriteLine($"{item.Key}: {item.Value}");
+        }
+
+        //Find the highest-value valid transaction using OrderByDescending() and FirstOrDefault().
+        Console.WriteLine("\n--- HIGHEST-VALUE TRANSACTION ---");
+        var highestValueTransaction = processor.GetHighestValueTransaction();
+        if (highestValueTransaction != null)
+        {
+            Console.WriteLine($"{highestValueTransaction.TransactionId} - {highestValueTransaction.Amount:N2}");
+        }
+
+        // Use Any() to check whether any valid transaction exceeds ₹20,000, and All() to check whether all valid transactions have positive amounts.
+        Console.WriteLine("\n--- TRANSACTION CHECKS ---");
+        var anyAbove20000 = processor.AnyTransactionsExceedAmount(20000);
+        var allHavePositiveAmounts = processor.AllTransactionsHavePositiveAmounts();
+
+        Console.WriteLine($"Any transaction above 20,000: {anyAbove20000}");
+        Console.WriteLine($"All transactions have positive amounts: {allHavePositiveAmounts}");
+
+        //Find duplicate transaction IDs using GroupBy() and Where()
+        Console.WriteLine("\n--- DUPLICATE TRANSACTIONS ---");
+        var duplicateTransactions = processor.FindDuplicateTransactionIds();
+
+        if (duplicateTransactions.Count > 0)
+        {
+            foreach (var transactionId in duplicateTransactions)
+            {
+                Console.WriteLine($"Duplicate Transaction ID: {transactionId}");
+            }
+        }
+        else
+        {
+            Console.WriteLine("No duplicate transaction IDs found.");
+        }
+
+        //Find the top 3 valid transactions belonging to vendor ABC, sorted by amount in descending order.
+        Console.WriteLine("\n--- TOP 3 TRANSACTIONS FOR VENDOR ABC ---");
+        var topTransactions = processor.GetTopTransactionsByVendor("ABC", 3);
+        foreach (var transaction in topTransactions)
+        {
+            Console.WriteLine($"{transaction.TransactionId} - {transaction.Amount:N2}");
+        }
+
     }
 }
