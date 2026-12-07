@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/EFPRP.Api/EFPRP.Api.csproj" />
+    <Project Path="src/EFPRP.Collections/EFPRP.Collections.csproj" />
     <Project Path="src/EFPRP.Fundamentals/EFPRP.Fundamentals.csproj" />
     <Project Path="src/EFPRP.TransactionProcessor/EFPRP.TransactionProcessor.csproj" />
   </Folder>
