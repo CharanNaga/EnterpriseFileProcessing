@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/EFPRP.AdvancedCSharp/EFPRP.AdvancedCSharp.csproj" />
     <Project Path="src/EFPRP.Api/EFPRP.Api.csproj" />
     <Project Path="src/EFPRP.Collections/EFPRP.Collections.csproj" />
     <Project Path="src/EFPRP.Fundamentals/EFPRP.Fundamentals.csproj" />
