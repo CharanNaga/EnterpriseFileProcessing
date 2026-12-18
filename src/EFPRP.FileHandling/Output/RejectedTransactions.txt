@@ -1,0 +1,2 @@
+TransactionId,VendorName,Amount,RejectionReason
+TXN1001,ABC,9500,Line 10: Duplicate transaction ID.

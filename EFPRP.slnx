@@ -4,6 +4,7 @@
     <Project Path="src/EFPRP.Api/EFPRP.Api.csproj" />
     <Project Path="src/EFPRP.AsyncProgramming/EFPRP.AsyncProgramming.csproj" />
     <Project Path="src/EFPRP.Collections/EFPRP.Collections.csproj" />
+    <Project Path="src/EFPRP.FileHandling/EFPRP.FileHandling.csproj" />
     <Project Path="src/EFPRP.Fundamentals/EFPRP.Fundamentals.csproj" />
     <Project Path="src/EFPRP.TransactionProcessor/EFPRP.TransactionProcessor.csproj" />
   </Folder>

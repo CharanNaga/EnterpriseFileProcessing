@@ -1,0 +1,3 @@
+TransactionId,VendorName,Amount,RejectionReason
+TXN1005,XYZ,Invalid,Line 6: Invalid transaction amount.
+TXN1001,ABC,9500,Line 10: Duplicate transaction ID.
