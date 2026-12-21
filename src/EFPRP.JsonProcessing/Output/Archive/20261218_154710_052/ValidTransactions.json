@@ -1,0 +1,56 @@
+{
+  "summary": {
+    "totalValidTransactions": 4,
+    "totalRejectedTransactions": 2,
+    "totalValidTransactionAmount": 8500,
+    "vendorWiseTotals": [
+      {
+        "vendorName": "ABC",
+        "transactionCount": 2,
+        "totalTransactionAmount": 6000
+      },
+      {
+        "vendorName": "PQR",
+        "transactionCount": 1,
+        "totalTransactionAmount": 0
+      },
+      {
+        "vendorName": "XYZ",
+        "transactionCount": 1,
+        "totalTransactionAmount": 2500
+      }
+    ]
+  },
+  "transactions": [
+    {
+      "transactionId": "TXN2001",
+      "vendorName": "ABC",
+      "amount": 1500,
+      "vendorDetails": {
+        "country": "India",
+        "email": "abc@example.com"
+      }
+    },
+    {
+      "transactionId": "TXN2002",
+      "vendorName": "XYZ",
+      "amount": 2500,
+      "vendorDetails": {
+        "country": "USA",
+        "email": "xyz@example.com"
+      }
+    },
+    {
+      "transactionId": "TXN2003",
+      "vendorName": "PQR",
+      "amount": 0,
+      "vendorDetails": null
+    },
+    {
+      "transactionId": "TXN2004",
+      "vendorName": "ABC",
+      "amount": 4500,
+      "vendorDetails": null
+    }
+  ]
+}

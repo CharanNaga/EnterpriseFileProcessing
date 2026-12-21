@@ -1,0 +1,26 @@
+[
+  {
+    "transactionId": "TXN2003",
+    "vendorName": "PQR",
+    "amount": 0,
+    "rejectionReason": "Transaction amount must be a positive value."
+  },
+  {
+    "transactionId": "TXN2001",
+    "vendorName": "ABC",
+    "amount": 9500,
+    "rejectionReason": "Duplicate transaction ID."
+  },
+  {
+    "transactionId": "TXN2005",
+    "vendorName": "LMN",
+    "amount": -3500,
+    "rejectionReason": "Transaction amount must be a positive value."
+  },
+  {
+    "transactionId": "TXN2006",
+    "vendorName": "LMN",
+    "amount": null,
+    "rejectionReason": "Transaction amount is missing."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "transactionId": "TXN2001",
+    "vendorName": "ABC",
+    "amount": 1500,
+    "vendorDetails": {
+      "country": "India",
+      "email": "abc@example.com"
+    }
+  },
+  {
+    "transactionId": "TXN2002",
+    "vendorName": "XYZ",
+    "amount": 2500,
+    "vendorDetails": {
+      "country": "USA",
+      "email": "xyz@example.com"
+    }
+  },
+  {
+    "transactionId": "TXN2004",
+    "vendorName": "ABC",
+    "amount": 4500,
+    "vendorDetails": null
+  }
+]

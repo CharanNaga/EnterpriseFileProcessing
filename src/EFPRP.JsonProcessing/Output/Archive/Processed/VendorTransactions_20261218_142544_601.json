@@ -1,0 +1,45 @@
+[
+  {
+    "transactionId": "TXN2001",
+    "vendorName": "ABC",
+    "amount": 1500,
+    "vendorDetails": {
+      "country": "India",
+      "email": "abc@example.com"
+    }
+  },
+  {
+    "transactionId": "TXN2002",
+    "vendorName": "XYZ",
+    "amount": 2500,
+    "vendorDetails": {
+      "country": "USA",
+      "email": "xyz@example.com"
+    }
+  },
+  {
+    "transactionId": "TXN2003",
+    "vendorName": "PQR",
+    "amount": 0
+  },
+  {
+    "transactionId": "TXN2004",
+    "vendorName": "ABC",
+    "amount": 4500
+  },
+  {
+    "transactionId": "TXN2001",
+    "vendorName": "ABC",
+    "amount": 9500
+  },
+  {
+    "transactionId": "TXN2005",
+    "vendorName": "LMN",
+    "vendorName": "XYZ",
+    "amount": -3500,
+    "vendorDetails": {
+      "country": "USA",
+      "email": "xyz@example.com"
+    }
+  }
+]

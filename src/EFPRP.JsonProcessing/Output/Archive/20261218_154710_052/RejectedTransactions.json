@@ -1,0 +1,14 @@
+[
+  {
+    "transactionId": "TXN2001",
+    "vendorName": "ABC",
+    "amount": 9500,
+    "rejectionReason": "Duplicate transaction ID."
+  },
+  {
+    "transactionId": "TXN2005",
+    "vendorName": "XYZ",
+    "amount": -3500,
+    "rejectionReason": "Transaction amount must be a positive value."
+  }
+]

@@ -6,6 +6,7 @@
     <Project Path="src/EFPRP.Collections/EFPRP.Collections.csproj" />
     <Project Path="src/EFPRP.FileHandling/EFPRP.FileHandling.csproj" />
     <Project Path="src/EFPRP.Fundamentals/EFPRP.Fundamentals.csproj" />
+    <Project Path="src/EFPRP.JsonProcessing/EFPRP.JsonProcessing.csproj" />
     <Project Path="src/EFPRP.TransactionProcessor/EFPRP.TransactionProcessor.csproj" />
   </Folder>
 </Solution>
