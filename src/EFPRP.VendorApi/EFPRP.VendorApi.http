@@ -1,0 +1,22 @@
+@EFPRP.VendorApi_HostAddress = https://localhost:7247
+
+###
+GET {{EFPRP.VendorApi_HostAddress}}/api/transactions/
+Accept: application/json
+
+###
+GET {{EFPRP.VendorApi_HostAddress}}/api/transactions/TXN5001
+Accept: application/json
+
+###
+POST {{EFPRP.VendorApi_HostAddress}}/api/transactions
+Content-Type: application/json
+
+{
+  "transactionId": "TXN5004",
+  "vendorName": "LMN",
+  "amount": 200
+}
+
+###
+DELETE {{EFPRP.VendorApi_HostAddress}}/api/transactions/TXN5004

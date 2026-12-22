@@ -2,11 +2,13 @@
   <Folder Name="/src/">
     <Project Path="src/EFPRP.AdvancedCSharp/EFPRP.AdvancedCSharp.csproj" />
     <Project Path="src/EFPRP.Api/EFPRP.Api.csproj" />
+    <Project Path="src/EFPRP.ApiClient/EFPRP.ApiClient.csproj" />
     <Project Path="src/EFPRP.AsyncProgramming/EFPRP.AsyncProgramming.csproj" />
     <Project Path="src/EFPRP.Collections/EFPRP.Collections.csproj" />
     <Project Path="src/EFPRP.FileHandling/EFPRP.FileHandling.csproj" />
     <Project Path="src/EFPRP.Fundamentals/EFPRP.Fundamentals.csproj" />
     <Project Path="src/EFPRP.JsonProcessing/EFPRP.JsonProcessing.csproj" />
     <Project Path="src/EFPRP.TransactionProcessor/EFPRP.TransactionProcessor.csproj" />
+    <Project Path="src/EFPRP.VendorApi/EFPRP.VendorApi.csproj" />
   </Folder>
 </Solution>
