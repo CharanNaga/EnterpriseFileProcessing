@@ -1,4 +1,5 @@
 ﻿using EFPRP.VendorApi.Models;
+using EFPRP.VendorApi.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EFPRP.VendorApi.Controllers;
@@ -7,42 +8,30 @@ namespace EFPRP.VendorApi.Controllers;
 [Route("api/[controller]")]
 public class TransactionsController : ControllerBase
 {
-    private static readonly List<Transaction> transactions = new()
+    private readonly ITransactionService _transactionService;
+
+    public TransactionsController(
+        ITransactionService transactionService)
     {
-        new Transaction
-        {
-            TransactionId = "TXN5001",
-            VendorName = "ABC",
-            Amount = 5000,
-            Status = "Accepted",
-            CreatedAtUtc = DateTime.UtcNow
-        },
-        new Transaction
-        {
-            TransactionId = "TXN5002",
-            VendorName = "XYZ",
-            Amount = 7500,
-            Status = "Accepted",
-            CreatedAtUtc = DateTime.UtcNow
-        }
-    };
+        _transactionService = transactionService;
+    }
 
     // GET: api/transactions
     [HttpGet]
     public IActionResult GetTransactions()
     {
+        IReadOnlyList<Transaction> transactions =
+            _transactionService.GetAllTransactions();
+
         return Ok(transactions);
     }
 
-    // GET: api/transactions/TXN5001
+    // GET: api/transactions/{transactionId}
     [HttpGet("{transactionId}")]
     public IActionResult GetTransactionById(string transactionId)
     {
-        Transaction? transaction = transactions.FirstOrDefault(
-            t => string.Equals(
-                t.TransactionId,
-                transactionId,
-                StringComparison.OrdinalIgnoreCase));
+        Transaction? transaction =
+            _transactionService.GetTransactionById(transactionId);
 
         if (transaction is null)
         {
@@ -51,6 +40,31 @@ public class TransactionsController : ControllerBase
         }
 
         return Ok(transaction);
+    }
+
+    //GET: /api/transactions/highest-value
+    [HttpGet("highest-value")]
+    public IActionResult GetHighestValueTransaction()
+    {
+        Transaction? transaction =
+            _transactionService.GetHighestValueTransaction();
+
+        if (transaction is null)
+        {
+            return NotFound("No transactions found.");
+        }
+
+        return Ok(transaction);
+    }
+
+    //GET: /api/transactions/vendor-totals
+    [HttpGet("vendor-totals")]
+    public IActionResult GetVendorWiseTotals()
+    {
+        IReadOnlyDictionary<string, decimal> vendorTotals =
+            _transactionService.GetVendorWiseTotals();
+
+        return Ok(vendorTotals);
     }
 
     // POST: api/transactions
@@ -58,28 +72,14 @@ public class TransactionsController : ControllerBase
     public IActionResult CreateTransaction(
         CreateTransactionRequest request)
     {
-        bool transactionExists = transactions.Any(
-            t => string.Equals(
-                t.TransactionId,
-                request.TransactionId,
-                StringComparison.OrdinalIgnoreCase));
+        Transaction? transaction =
+            _transactionService.CreateTransaction(request);
 
-        if (transactionExists)
+        if (transaction is null)
         {
             return Conflict(
                 $"Transaction ID {request.TransactionId} already exists.");
         }
-
-        Transaction transaction = new()
-        {
-            TransactionId = request.TransactionId,
-            VendorName = request.VendorName,
-            Amount = request.Amount,
-            Status = "Accepted",
-            CreatedAtUtc = DateTime.UtcNow
-        };
-
-        transactions.Add(transaction);
 
         return CreatedAtAction(
             nameof(GetTransactionById),
@@ -87,39 +87,36 @@ public class TransactionsController : ControllerBase
             transaction);
     }
 
-    //PUT: api/transactions/{transactionId}
+    // PUT: api/transactions/{transactionId}
     [HttpPut("{transactionId}")]
     public IActionResult UpdateTransaction(
         string transactionId,
         UpdateTransactionRequest request)
     {
-        Transaction? transaction = transactions.FirstOrDefault(
-            t => string.Equals(
-                t.TransactionId,
+        Transaction? transaction =
+            _transactionService.UpdateTransaction(
                 transactionId,
-                StringComparison.OrdinalIgnoreCase));
+                request);
 
         if (transaction is null)
         {
             return NotFound(
                 $"Transaction {transactionId} was not found.");
         }
-        transaction.VendorName = request.VendorName;
-        transaction.Amount = request.Amount;
+
         return Ok(transaction);
     }
 
-    //PATCH: /api/transactions/{transactionId}
+    // PATCH: api/transactions/{transactionId}
     [HttpPatch("{transactionId}")]
     public IActionResult PartiallyUpdateTransaction(
         string transactionId,
         UpdateTransactionAmountRequest request)
     {
-        Transaction? transaction = transactions.FirstOrDefault(
-            t => string.Equals(
-                t.TransactionId,
+        Transaction? transaction =
+            _transactionService.UpdateTransactionAmount(
                 transactionId,
-                StringComparison.OrdinalIgnoreCase));
+                request);
 
         if (transaction is null)
         {
@@ -127,27 +124,21 @@ public class TransactionsController : ControllerBase
                 $"Transaction {transactionId} was not found.");
         }
 
-        transaction.Amount = request.Amount;
         return Ok(transaction);
     }
 
-    // DELETE: api/transactions/TXN5001
+    // DELETE: api/transactions/{transactionId}
     [HttpDelete("{transactionId}")]
     public IActionResult DeleteTransaction(string transactionId)
     {
-        Transaction? transaction = transactions.FirstOrDefault(
-            t => string.Equals(
-                t.TransactionId,
-                transactionId,
-                StringComparison.OrdinalIgnoreCase));
+        bool isDeleted =
+            _transactionService.DeleteTransaction(transactionId);
 
-        if (transaction is null)
+        if (!isDeleted)
         {
             return NotFound(
                 $"Transaction {transactionId} was not found.");
         }
-
-        transactions.Remove(transaction);
 
         return NoContent();
     }
